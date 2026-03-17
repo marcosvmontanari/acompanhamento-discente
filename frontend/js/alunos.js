@@ -15,7 +15,7 @@
 
     async function carregarAlunos() {
         try {
-            const resposta = await fetch(API_URL);
+            const resposta = await fetchComAuth(API_URL);
             const dados = await resposta.json();
 
             if (!dados.sucesso) {
@@ -31,10 +31,8 @@
             console.error('Erro ao carregar alunos:', error);
 
             listaAlunos.innerHTML = `
-                <div class="col-12">
-                    <div class="alert alert-danger" role="alert">
-                        Erro ao carregar os alunos.
-                    </div>
+                <div class="alerta alerta-erro">
+                    Erro ao carregar os alunos.
                 </div>
             `;
         }
@@ -75,10 +73,8 @@
     function renderizarAlunos(lista) {
         if (!lista.length) {
             listaAlunos.innerHTML = `
-                <div class="col-12">
-                    <div class="alert alert-warning" role="alert">
-                        Nenhum aluno encontrado com os filtros informados.
-                    </div>
+                <div class="alerta alerta-aviso">
+                    Nenhum aluno encontrado com os filtros informados.
                 </div>
             `;
             return;
@@ -98,13 +94,13 @@
                 `);
 
             return `
-                <div class="col-md-6 col-lg-4">
-                    <div class="card card-aluno h-100 shadow-sm border-0" data-aluno-id="${aluno.id}">
-                        <img src="${foto}" class="card-img-top foto-aluno" alt="Foto de ${aluno.nome}">
-                        <div class="card-body">
-                            <h5 class="card-title nome-aluno">${aluno.nome}</h5>
-                            <p class="card-text info-aluno mb-1"><strong>Turma:</strong> ${aluno.turma}</p>
-                            <p class="card-text info-aluno mb-0"><strong>Curso:</strong> ${aluno.curso}</p>
+                <div class="aluno-coluna">
+                    <div class="card-aluno" data-aluno-id="${aluno.id}">
+                        <img src="${foto}" class="foto-aluno" alt="Foto de ${aluno.nome}">
+                        <div class="card-aluno-conteudo">
+                            <h3 class="nome-aluno">${aluno.nome}</h3>
+                            <p><strong>Turma:</strong> ${aluno.turma}</p>
+                            <p><strong>Curso:</strong> ${aluno.curso}</p>
                         </div>
                     </div>
                 </div>
@@ -130,7 +126,6 @@
 
         if (typeof carregarPagina === 'function') {
             carregarPagina('aluno.html', 'Detalhes do Aluno');
-            return;
         }
     }
 

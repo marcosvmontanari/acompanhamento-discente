@@ -1,35 +1,35 @@
-<div class="row mb-4">
-    <div class="col-12">
-        <h3 class="mb-1">Alunos</h3>
-        <p class="text-muted mb-0">Busca e acompanhamento de alunos</p>
+<div class="pagina-alunos">
+    <div class="cabecalho-pagina">
+        <div>
+            <h3>Alunos</h3>
+            <p>Busca e acompanhamento de alunos</p>
+        </div>
     </div>
-</div>
 
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label for="buscaAluno" class="form-label">Buscar aluno</label>
-                <input type="text" id="buscaAluno" class="form-control" placeholder="Digite o nome do aluno...">
+    <div class="painel filtros-alunos">
+        <div class="grid-filtros">
+            <div class="campo-filtro">
+                <label for="buscaAluno">Buscar aluno</label>
+                <input type="text" id="buscaAluno" placeholder="Digite o nome do aluno...">
             </div>
 
-            <div class="col-md-3">
-                <label for="filtroCurso" class="form-label">Curso</label>
-                <select id="filtroCurso" class="form-select">
+            <div class="campo-filtro">
+                <label for="filtroCurso">Curso</label>
+                <select id="filtroCurso">
                     <option value="">Todos os cursos</option>
                 </select>
             </div>
 
-            <div class="col-md-3">
-                <label for="filtroTurma" class="form-label">Turma</label>
-                <select id="filtroTurma" class="form-select">
+            <div class="campo-filtro">
+                <label for="filtroTurma">Turma</label>
+                <select id="filtroTurma">
                     <option value="">Todas as turmas</option>
                 </select>
             </div>
         </div>
     </div>
-</div>
 
-<div id="listaAlunos" class="row g-4"></div>
+    <div id="listaAlunos" class="grid-alunos"></div>
+</div>
 
 <script src="js/alunos.js"></script>

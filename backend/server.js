@@ -4,8 +4,10 @@ const path = require('path');
 require('dotenv').config();
 
 const db = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
 const alunosRoutes = require('./routes/alunosRoutes');
 const registrosRoutes = require('./routes/registrosRoutes');
+const { verificarToken } = require('./middleware/authMiddleware');
 
 const app = express();
 
@@ -13,14 +15,15 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use('/alunos', alunosRoutes);
-app.use('/registros', registrosRoutes);
-
-// Servir arquivos estáticos do frontend
+// Arquivos estáticos do frontend
 app.use(express.static(path.join(__dirname, '../frontend')));
 
+// Rota pública de autenticação
+app.use('/auth', authRoutes);
+
+// Tela inicial = login
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend/dashboard.html'));
+    res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
 app.get('/teste-banco', async (req, res) => {
@@ -40,6 +43,10 @@ app.get('/teste-banco', async (req, res) => {
         });
     }
 });
+
+// Rotas protegidas
+app.use('/alunos', verificarToken, alunosRoutes);
+app.use('/registros', verificarToken, registrosRoutes);
 
 const PORT = process.env.PORT || 3000;
 

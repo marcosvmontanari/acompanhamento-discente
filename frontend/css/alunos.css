@@ -1,25 +1,140 @@
+.pagina-alunos {
+    width: 100%;
+}
+
+.cabecalho-pagina {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.cabecalho-pagina h3 {
+    font-size: 32px;
+    color: #1f2937;
+    margin-bottom: 6px;
+}
+
+.cabecalho-pagina p {
+    color: #6b7280;
+    font-size: 15px;
+}
+
+.filtros-alunos {
+    margin-bottom: 24px;
+}
+
+.grid-filtros {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+}
+
+.campo-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo-filtro label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.campo-filtro input,
+.campo-filtro select {
+    width: 100%;
+    height: 46px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 15px;
+    outline: none;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo-filtro input:focus,
+.campo-filtro select:focus {
+    border-color: #0f8f49;
+    box-shadow: 0 0 0 4px rgba(15, 143, 73, 0.10);
+}
+
+.grid-alunos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.aluno-coluna {
+    width: 100%;
+}
+
 .card-aluno {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
     cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+    border: 1px solid #eef0f3;
 }
 
 .card-aluno:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
 }
 
 .foto-aluno {
     width: 100%;
-    height: 200px;
+    height: 220px;
     object-fit: cover;
+    display: block;
+    background: #f3f4f6;
+}
+
+.card-aluno-conteudo {
+    padding: 18px;
 }
 
 .nome-aluno {
-    font-weight: 600;
-    font-size: 1.1rem;
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 12px;
+    line-height: 1.3;
 }
 
-.info-aluno {
-    font-size: 0.9rem;
-    color: #6c757d;
+.card-aluno-conteudo p {
+    margin-bottom: 8px;
+    color: #374151;
+    font-size: 15px;
+}
+
+.card-aluno-conteudo p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 1200px) {
+    .grid-alunos {
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .grid-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .grid-alunos {
+        grid-template-columns: 1fr;
+    }
+
+    .cabecalho-pagina h3 {
+        font-size: 26px;
+    }
 }

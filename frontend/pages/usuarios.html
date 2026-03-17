@@ -1,0 +1,83 @@
+<div class="pagina-usuarios">
+    <div class="cabecalho-pagina">
+        <div>
+            <h3>Gerenciamento de Usuários</h3>
+            <p>Cadastro, edição, ativação e redefinição de senha</p>
+        </div>
+    </div>
+
+    <div class="painel painel-formulario-usuario">
+        <h4 id="tituloFormularioUsuario">Cadastrar novo usuário</h4>
+
+        <form id="formUsuario">
+            <input type="hidden" id="usuarioIdEdicao">
+
+            <div class="grid-form-usuarios">
+                <div class="campo-formulario">
+                    <label for="nomeUsuario">Nome</label>
+                    <input type="text" id="nomeUsuario" placeholder="Digite o nome" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="emailUsuario">E-mail</label>
+                    <input type="email" id="emailUsuario" placeholder="Digite o e-mail" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="tipoUsuario">Tipo</label>
+                    <select id="tipoUsuario" required>
+                        <option value="">Selecione</option>
+                        <option value="DOCENTE">DOCENTE</option>
+                        <option value="PEDAGOGICO">PEDAGOGICO</option>
+                        <option value="COORDENACAO">COORDENACAO</option>
+                    </select>
+                </div>
+
+                <div class="campo-formulario" id="grupoSenhaUsuario">
+                    <label for="senhaUsuario">Senha inicial</label>
+                    <input type="text" id="senhaUsuario" placeholder="Padrão: 123456">
+                </div>
+            </div>
+
+            <div class="acoes-formulario">
+                <button type="submit" class="btn-primario" id="btnSalvarUsuario">Salvar usuário</button>
+                <button type="button" class="btn-secundario" id="btnCancelarEdicaoUsuario" style="display: none;">
+                    Cancelar edição
+                </button>
+            </div>
+        </form>
+
+        <div id="mensagemUsuario"></div>
+    </div>
+
+    <div class="painel">
+        <div class="topo-lista-usuarios">
+            <h4>Usuários cadastrados</h4>
+
+            <div class="campo-busca-lista">
+                <input type="text" id="buscaUsuario" placeholder="Buscar por nome ou e-mail">
+            </div>
+        </div>
+
+        <div class="tabela-responsiva">
+            <table class="tabela-usuarios">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Tipo</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabelaUsuarios">
+                    <tr>
+                        <td colspan="5">Carregando usuários...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="js/usuarios.js"></script>

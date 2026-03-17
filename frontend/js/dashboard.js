@@ -1,6 +1,10 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const linksMenu = document.querySelectorAll('#menuDashboard a');
-    const titulo = document.getElementById('tituloDashboard');
+    if (!garantirAutenticacao()) {
+        return;
+    }
+
+    const linksMenu = Array.from(document.querySelectorAll('#menuDashboard .menu-link'))
+        .filter(link => link.style.display !== 'none');
 
     linksMenu.forEach(link => {
         link.addEventListener('click', function (e) {
@@ -10,8 +14,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const texto = this.textContent.trim();
 
             carregarPagina(pagina, texto);
+            marcarMenuAtivo(this);
         });
     });
+
+    const primeiroLink = linksMenu[0];
+    if (primeiroLink) {
+        primeiroLink.click();
+    }
 });
 
 async function carregarPagina(pagina, tituloPagina = '') {
@@ -25,7 +35,7 @@ async function carregarPagina(pagina, tituloPagina = '') {
         conteudo.innerHTML = html;
 
         if (tituloPagina) {
-            titulo.innerText = tituloPagina;
+            titulo.textContent = tituloPagina;
         }
 
         executarScriptsDoConteudo(conteudo);
@@ -33,7 +43,7 @@ async function carregarPagina(pagina, tituloPagina = '') {
         console.error('Erro ao carregar página:', error);
 
         conteudo.innerHTML = `
-            <div class="alert alert-danger">
+            <div class="alerta alerta-erro">
                 Erro ao carregar a página.
             </div>
         `;
@@ -61,4 +71,10 @@ function executarScriptsDoConteudo(container) {
         document.body.appendChild(novoScript);
         scriptOriginal.remove();
     });
+}
+
+function marcarMenuAtivo(linkAtivo) {
+    const links = document.querySelectorAll('#menuDashboard .menu-link');
+    links.forEach(link => link.classList.remove('active'));
+    linkAtivo.classList.add('active');
 }

@@ -1,11 +1,12 @@
 const db = require('../config/db');
 
 class RegistroModel {
-
     static async listarPorAluno(alunoId) {
         const [rows] = await db.query(`
             SELECT 
                 r.id,
+                r.aluno_id,
+                r.usuario_id,
                 r.titulo,
                 r.descricao,
                 r.periodo,
@@ -59,7 +60,7 @@ class RegistroModel {
             INSERT INTO registros_acompanhamento
             (aluno_id, usuario_id, titulo, descricao, periodo)
             VALUES (?, ?, ?, ?, ?)
-        `, [aluno_id, usuario_id, titulo, descricao, periodo]);
+        `, [aluno_id, usuario_id, titulo || null, descricao, periodo]);
 
         const registroId = result.insertId;
 
@@ -114,7 +115,6 @@ class RegistroModel {
 
         return true;
     }
-
 }
 
 module.exports = RegistroModel;

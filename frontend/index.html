@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Acompanhamento Discente</title>
+
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+    <div class="overlay"></div>
+
+    <main class="login-container">
+        <section class="login-card">
+            <div class="login-header">
+                <div class="logo-circle">IF</div>
+                <h1>Sistema de Acompanhamento Discente</h1>
+                <p>Acesse com seu e-mail institucional</p>
+            </div>
+
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="email">E-mail institucional</label>
+                    <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+                </div>
+
+                <button type="submit" class="btn-login">Entrar</button>
+
+                <div id="mensagemLogin" class="mensagem-login"></div>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/login.js"></script>
+</body>
+
+</html>

@@ -12,12 +12,16 @@
         return sessionStorage.getItem('alunoIdSelecionado');
     }
 
+    function obterUsuarioAtual() {
+        return obterUsuarioLogado();
+    }
+
     async function carregarDetalhesAluno() {
         const alunoId = obterIdAlunoSelecionado();
 
         if (!alunoId) {
             conteudoAluno.innerHTML = `
-                <div class="alert alert-danger">
+                <div class="alerta alerta-erro">
                     Nenhum aluno foi selecionado.
                 </div>
             `;
@@ -25,7 +29,7 @@
         }
 
         try {
-            const resposta = await fetch(`${API_BASE}/${alunoId}/detalhes`);
+            const resposta = await fetchComAuth(`${API_BASE}/${alunoId}/detalhes`);
             const resultado = await resposta.json();
 
             if (!resultado.sucesso) {
@@ -38,7 +42,7 @@
             console.error('Erro ao carregar detalhes do aluno:', error);
 
             conteudoAluno.innerHTML = `
-                <div class="alert alert-danger">
+                <div class="alerta alerta-erro">
                     Erro ao carregar os detalhes do aluno.
                 </div>
             `;
@@ -58,68 +62,76 @@
                 </svg>
             `);
 
+        const podeCriar = usuarioPodeCriarRegistro();
+
         conteudoAluno.innerHTML = `
-            <div class="row g-4">
-                <div class="col-lg-4">
-                    <div class="card shadow-sm border-0 h-100">
-                        <img src="${foto}" class="card-img-top foto-aluno-detalhe" alt="Foto de ${aluno.nome}">
-                        <div class="card-body">
-                            <h3 class="card-title mb-3">${aluno.nome}</h3>
-                            <p class="mb-2"><strong>Curso:</strong> ${aluno.curso}</p>
-                            <p class="mb-2"><strong>Turma:</strong> ${aluno.turma}</p>
-                            <p class="mb-0"><strong>ID:</strong> ${aluno.id}</p>
+            <div class="detalhe-grid">
+                <div class="detalhe-lateral">
+                    <div class="painel">
+                        <img src="${foto}" class="foto-aluno-detalhe" alt="Foto de ${aluno.nome}">
+                        <div class="painel-conteudo">
+                            <h3>${aluno.nome}</h3>
+                            <p><strong>Curso:</strong> ${aluno.curso}</p>
+                            <p><strong>Turma:</strong> ${aluno.turma}</p>
+                            <p><strong>ID:</strong> ${aluno.id}</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-lg-8">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h3 class="mb-0">Registros de acompanhamento</h3>
-                        <button class="btn btn-primary" type="button" id="btnNovoRegistro">
-                            Novo registro
-                        </button>
-                    </div>
-
-                    <div id="areaFormularioRegistro" class="mb-4" style="display: none;">
-                        <div class="card shadow-sm border-0">
-                            <div class="card-body">
-                                <h5 class="mb-3">Cadastrar novo registro</h5>
-
-                                <form id="formRegistro">
-                                    <div class="mb-3">
-                                        <label for="titulo" class="form-label">Título</label>
-                                        <input type="text" class="form-control" id="titulo" placeholder="Título do registro">
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label for="descricao" class="form-label">Descrição</label>
-                                        <textarea class="form-control" id="descricao" rows="4" placeholder="Descreva o acompanhamento..." required></textarea>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label for="periodo" class="form-label">Período</label>
-                                        <select class="form-select" id="periodo" required>
-                                            <option value="">Selecione</option>
-                                            <option value="1">1º período</option>
-                                            <option value="2">2º período</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="d-flex gap-2">
-                                        <button type="submit" class="btn btn-success">Salvar registro</button>
-                                        <button type="button" class="btn btn-outline-secondary" id="btnCancelarRegistro">
-                                            Cancelar
-                                        </button>
-                                    </div>
-                                </form>
-
-                                <div id="mensagemRegistro" class="mt-3"></div>
-                            </div>
+                <div class="detalhe-principal">
+                    <div class="painel">
+                        <div class="painel-topo">
+                            <h3>Registros de acompanhamento</h3>
+                            ${podeCriar ? `
+                                <button type="button" class="btn-primario" id="btnNovoRegistro">
+                                    Novo registro
+                                </button>
+                            ` : ''}
                         </div>
-                    </div>
 
-                    <div id="listaRegistros">
-                        ${renderizarRegistros(registros)}
+                        ${podeCriar ? `
+                            <div id="areaFormularioRegistro" class="formulario-registro" style="display: none;">
+                                <div class="painel painel-interno">
+                                    <h4 id="tituloFormularioRegistro">Cadastrar novo registro</h4>
+
+                                    <form id="formRegistro">
+                                        <div class="campo-formulario">
+                                            <label for="titulo">Título</label>
+                                            <input type="text" id="titulo" placeholder="Título do registro">
+                                        </div>
+
+                                        <div class="campo-formulario">
+                                            <label for="descricao">Descrição</label>
+                                            <textarea id="descricao" rows="4" placeholder="Descreva o acompanhamento..." required></textarea>
+                                        </div>
+
+                                        <div class="campo-formulario">
+                                            <label for="periodo">Período</label>
+                                            <select id="periodo" required>
+                                                <option value="">Selecione</option>
+                                                <option value="1">1º período</option>
+                                                <option value="2">2º período</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="acoes-formulario">
+                                            <button type="submit" class="btn-primario" id="btnSalvarRegistro">Salvar registro</button>
+                                            <button type="button" class="btn-secundario" id="btnCancelarRegistro">Cancelar</button>
+                                        </div>
+                                    </form>
+
+                                    <div id="mensagemRegistro"></div>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="alerta alerta-aviso">
+                                Seu perfil possui acesso de visualização nesta área.
+                            </div>
+                        `}
+
+                        <div id="listaRegistros">
+                            ${renderizarRegistros(registros)}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -140,6 +152,7 @@
         if (formRegistro) {
             formRegistro.addEventListener('submit', salvarRegistro);
         }
+
         adicionarEventosBotoesConclusao();
         adicionarEventosBotoesEdicao();
     }
@@ -147,69 +160,62 @@
     function renderizarRegistros(registros) {
         if (!registros || registros.length === 0) {
             return `
-            <div class="alert alert-warning">
-                Este aluno ainda não possui registros de acompanhamento.
-            </div>
-        `;
+                <div class="alerta alerta-aviso">
+                    Este aluno ainda não possui registros de acompanhamento.
+                </div>
+            `;
         }
 
-        return `
-        <div class="timeline">
-            ${registros.map(registro => {
+        return registros.map(registro => {
             const concluido = registro.status === 'CONCLUIDO';
-            const classeStatus = concluido ? 'concluido' : '';
-                const badgeStatus = concluido
-                    ? `
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-success">Concluído</span>
-            <button class="btn btn-sm btn-outline-primary btn-editar-registro" data-id="${registro.id}">
-                Editar
-            </button>
-        </div>
-    `
-                    : `
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-primary">Aberto</span>
-            <button class="btn btn-sm btn-outline-primary btn-editar-registro" data-id="${registro.id}">
-                Editar
-            </button>
-            <button class="btn btn-sm btn-outline-success btn-concluir-registro" data-id="${registro.id}">
-                Concluir
-            </button>
-        </div>
-    `;
+            const podeEditar = usuarioPodeEditarRegistro(registro);
+            const podeConcluir = !concluido && usuarioPodeConcluirRegistro();
+
+            let acoes = '';
+
+            if (podeEditar) {
+                acoes += `
+                    <button class="btn-secundario btn-editar-registro" data-id="${registro.id}">
+                        Editar
+                    </button>
+                `;
+            }
+
+            if (podeConcluir) {
+                acoes += `
+                    <button class="btn-primario btn-concluir-registro" data-id="${registro.id}">
+                        Concluir
+                    </button>
+                `;
+            }
 
             return `
-                    <div class="timeline-item ${classeStatus}">
-                        <div class="timeline-content">
-                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                                <div>
-                                    <h5 class="mb-1">${registro.titulo || 'Sem título'}</h5>
-                                    <div class="usuario-registro">
-                                        <strong>Registrado por:</strong> ${registro.usuario}
-                                    </div>
-                                </div>
-                                <div>
-                                    ${badgeStatus}
-                                </div>
-                            </div>
+                <div class="registro-item ${concluido ? 'registro-concluido' : ''}">
+                    <div class="registro-topo">
+                        <div>
+                            <h4>${registro.titulo || 'Sem título'}</h4>
+                            <small>
+                                <strong>Registrado por:</strong> ${registro.usuario || '-'}
+                            </small>
+                        </div>
 
-                            <p class="mb-2">${registro.descricao}</p>
-
-                            <div class="d-flex justify-content-between flex-wrap gap-2">
-                                <div class="data-registro">
-                                    <strong>Período:</strong> ${registro.periodo}º
-                                </div>
-                                <div class="data-registro">
-                                    <strong>Data:</strong> ${formatarData(registro.criado_em)}
-                                </div>
-                            </div>
+                        <div class="registro-acoes">
+                            <span class="status-badge ${concluido ? 'status-concluido' : 'status-aberto'}">
+                                ${concluido ? 'Concluído' : 'Aberto'}
+                            </span>
+                            ${acoes}
                         </div>
                     </div>
-                `;
-        }).join('')}
-        </div>
-    `;
+
+                    <p>${registro.descricao}</p>
+
+                    <div class="registro-rodape">
+                        <small><strong>Período:</strong> ${registro.periodo}º</small>
+                        <small><strong>Data:</strong> ${formatarData(registro.criado_em)}</small>
+                    </div>
+                </div>
+            `;
+        }).join('');
     }
 
     function formatarData(data) {
@@ -221,68 +227,86 @@
 
     function abrirFormularioRegistro() {
         const area = document.getElementById('areaFormularioRegistro');
-        if (area) {
-            area.style.display = 'block';
-        }
+        if (area) area.style.display = 'block';
     }
 
     function fecharFormularioRegistro() {
         const area = document.getElementById('areaFormularioRegistro');
         const mensagem = document.getElementById('mensagemRegistro');
         const form = document.getElementById('formRegistro');
+        const tituloFormulario = document.getElementById('tituloFormularioRegistro');
+        const botaoSubmit = document.getElementById('btnSalvarRegistro');
 
-        if (area) {
-            area.style.display = 'none';
-        }
+        if (area) area.style.display = 'none';
+        if (mensagem) mensagem.innerHTML = '';
+        if (form) form.reset();
+        if (tituloFormulario) tituloFormulario.textContent = 'Cadastrar novo registro';
+        if (botaoSubmit) botaoSubmit.textContent = 'Salvar registro';
 
-        if (mensagem) {
-            mensagem.innerHTML = '';
-        }
-
-        if (form) {
-            form.reset();
-        }
+        registroEmEdicao = null;
     }
 
-    function editarRegistro(registroId) {
+    async function editarRegistro(registroId) {
         const alunoId = obterIdAlunoSelecionado();
 
-        fetch(`${API_BASE}/${alunoId}/detalhes`)
-            .then(res => res.json())
-            .then(resultado => {
-                if (!resultado.sucesso) return;
+        try {
+            const resposta = await fetchComAuth(`${API_BASE}/${alunoId}/detalhes`);
+            const resultado = await resposta.json();
 
-                const registros = resultado.dados.registros || [];
-                const registro = registros.find(r => String(r.id) === String(registroId));
+            if (!resultado.sucesso) return;
 
-                if (!registro) return;
+            const registros = resultado.dados.registros || [];
+            const registro = registros.find(r => String(r.id) === String(registroId));
 
-                registroEmEdicao = registro.id;
+            if (!registro) return;
 
-                abrirFormularioRegistro();
+            if (!usuarioPodeEditarRegistro(registro)) {
+                alert('Você não tem permissão para editar este registro.');
+                return;
+            }
 
-                document.getElementById('titulo').value = registro.titulo || '';
-                document.getElementById('descricao').value = registro.descricao || '';
-                document.getElementById('periodo').value = registro.periodo || '';
+            registroEmEdicao = registro.id;
+            abrirFormularioRegistro();
 
-            })
-            .catch(error => {
-                console.error('Erro ao carregar registro para edição:', error);
-            });
+            document.getElementById('titulo').value = registro.titulo || '';
+            document.getElementById('descricao').value = registro.descricao || '';
+            document.getElementById('periodo').value = registro.periodo || '';
+
+            document.getElementById('tituloFormularioRegistro').textContent = 'Editar registro';
+            document.getElementById('btnSalvarRegistro').textContent = 'Atualizar registro';
+        } catch (error) {
+            console.error('Erro ao carregar registro para edição:', error);
+        }
     }
 
     async function salvarRegistro(event) {
         event.preventDefault();
 
+        const usuario = obterUsuarioAtual();
         const alunoId = obterIdAlunoSelecionado();
         const titulo = document.getElementById('titulo').value.trim();
         const descricao = document.getElementById('descricao').value.trim();
         const periodo = document.getElementById('periodo').value;
         const mensagemRegistro = document.getElementById('mensagemRegistro');
 
+        if (!usuario) {
+            mensagemRegistro.innerHTML = `<div class="alerta alerta-erro">Usuário não autenticado.</div>`;
+            return;
+        }
+
+        if (!usuarioPodeCriarRegistro()) {
+            mensagemRegistro.innerHTML = `<div class="alerta alerta-erro">Seu perfil não pode criar registros.</div>`;
+            return;
+        }
+
+        if (!descricao || !periodo) {
+            mensagemRegistro.innerHTML = `<div class="alerta alerta-erro">Descrição e período são obrigatórios.</div>`;
+            return;
+        }
+
         const payload = {
             aluno_id: Number(alunoId),
-            usuario_id: 1,
+            usuario_id: usuario.id,
             titulo,
             descricao,
             periodo
@@ -292,13 +316,10 @@
             let resposta;
 
             if (registroEmEdicao) {
-                resposta = await fetch(`${API_REGISTROS}/${registroEmEdicao}`, {
+                resposta = await fetchComAuth(`${API_REGISTROS}/${registroEmEdicao}`, {
                     method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
                     body: JSON.stringify({
-                        usuario_id: 1,
+                        usuario_id: usuario.id,
                         titulo,
                         descricao,
                         periodo,
@@ -306,11 +327,8 @@
                     })
                 });
             } else {
-                resposta = await fetch(API_REGISTROS, {
+                resposta = await fetchComAuth(API_REGISTROS, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
                     body: JSON.stringify(payload)
                 });
             }
@@ -322,24 +340,24 @@
             }
 
             mensagemRegistro.innerHTML = `
-            <div class="alert alert-success">
-                ${registroEmEdicao ? 'Registro atualizado com sucesso.' : 'Registro salvo com sucesso.'}
-            </div>
-        `;
+                <div class="alerta alerta-sucesso">
+                    ${registroEmEdicao ? 'Registro atualizado com sucesso.' : 'Registro salvo com sucesso.'}
+                </div>
+            `;
 
             registroEmEdicao = null;
 
             setTimeout(() => {
                 carregarDetalhesAluno();
-            }, 800);
+            }, 700);
         } catch (error) {
             console.error('Erro ao salvar registro:', error);
 
             mensagemRegistro.innerHTML = `
-            <div class="alert alert-danger">
-                Erro ao salvar registro.
-            </div>
-        `;
+                <div class="alerta alerta-erro">
+                    ${error.message || 'Erro ao salvar registro.'}
+                </div>
+            `;
         }
     }
 
@@ -367,9 +385,15 @@
 
     async function concluirRegistro(registroId) {
         try {
+            if (!usuarioPodeConcluirRegistro()) {
+                alert('Você não tem permissão para concluir registros.');
+                return;
+            }
+
+            const usuario = obterUsuarioAtual();
             const alunoId = obterIdAlunoSelecionado();
 
-            const respostaDetalhes = await fetch(`${API_BASE}/${alunoId}/detalhes`);
+            const respostaDetalhes = await fetchComAuth(`${API_BASE}/${alunoId}/detalhes`);
             const resultadoDetalhes = await respostaDetalhes.json();
 
             if (!resultadoDetalhes.sucesso) {
@@ -384,18 +408,15 @@
             }
 
             const payload = {
-                usuario_id: 1,
+                usuario_id: usuario.id,
                 titulo: registro.titulo || '',
                 descricao: registro.descricao,
                 periodo: String(registro.periodo),
                 status: 'CONCLUIDO'
             };
 
-            const resposta = await fetch(`${API_REGISTROS}/${registroId}`, {
+            const resposta = await fetchComAuth(`${API_REGISTROS}/${registroId}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
                 body: JSON.stringify(payload)
             });
 
@@ -408,7 +429,7 @@
             carregarDetalhesAluno();
         } catch (error) {
             console.error('Erro ao concluir registro:', error);
-            alert('Erro ao concluir registro.');
+            alert(error.message || 'Erro ao concluir registro.');
         }
     }
 

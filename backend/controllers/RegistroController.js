@@ -2,7 +2,6 @@ const RegistroModel = require('../models/RegistroModel');
 const AlunoModel = require('../models/AlunoModel');
 
 class RegistroController {
-
     static async listarPorAluno(req, res) {
         try {
             const { alunoId } = req.params;
@@ -18,7 +17,7 @@ class RegistroController {
 
             const registros = await RegistroModel.listarPorAluno(alunoId);
 
-            res.status(200).json({
+            return res.status(200).json({
                 sucesso: true,
                 aluno,
                 dados: registros
@@ -26,7 +25,7 @@ class RegistroController {
         } catch (error) {
             console.error('Erro ao listar registros do aluno:', error);
 
-            res.status(500).json({
+            return res.status(500).json({
                 sucesso: false,
                 mensagem: 'Erro ao listar registros do aluno',
                 erro: error.message
@@ -36,12 +35,20 @@ class RegistroController {
 
     static async cadastrar(req, res) {
         try {
-            const { aluno_id, usuario_id, titulo, descricao, periodo } = req.body;
+            const { aluno_id, titulo, descricao, periodo } = req.body;
+            const usuarioLogado = req.usuario;
 
-            if (!aluno_id || !usuario_id || !descricao || !periodo) {
+            if (!usuarioLogado) {
+                return res.status(401).json({
+                    sucesso: false,
+                    mensagem: 'Usuário não autenticado.'
+                });
+            }
+
+            if (!aluno_id || !descricao || !periodo) {
                 return res.status(400).json({
                     sucesso: false,
-                    mensagem: 'aluno_id, usuario_id, descricao e periodo são obrigatórios.'
+                    mensagem: 'aluno_id, descricao e periodo são obrigatórios.'
                 });
             }
 
@@ -63,13 +70,13 @@ class RegistroController {
 
             const resultado = await RegistroModel.cadastrar({
                 aluno_id,
-                usuario_id,
+                usuario_id: usuarioLogado.id,
                 titulo,
                 descricao,
                 periodo: String(periodo)
             });
 
-            res.status(201).json({
+            return res.status(201).json({
                 sucesso: true,
                 mensagem: 'Registro de acompanhamento cadastrado com sucesso.',
                 idInserido: resultado.insertId
@@ -77,7 +84,7 @@ class RegistroController {
         } catch (error) {
             console.error('Erro ao cadastrar registro:', error);
 
-            res.status(500).json({
+            return res.status(500).json({
                 sucesso: false,
                 mensagem: 'Erro ao cadastrar registro',
                 erro: error.message
@@ -88,12 +95,20 @@ class RegistroController {
     static async editar(req, res) {
         try {
             const { id } = req.params;
-            const { usuario_id, titulo, descricao, periodo, status } = req.body;
+            const { titulo, descricao, periodo, status } = req.body;
+            const usuarioLogado = req.usuario;
 
-            if (!usuario_id || !descricao || !periodo || !status) {
+            if (!usuarioLogado) {
+                return res.status(401).json({
+                    sucesso: false,
+                    mensagem: 'Usuário não autenticado.'
+                });
+            }
+
+            if (!descricao || !periodo || !status) {
                 return res.status(400).json({
                     sucesso: false,
-                    mensagem: 'usuario_id, descricao, periodo e status são obrigatórios.'
+                    mensagem: 'descricao, periodo e status são obrigatórios.'
                 });
             }
 
@@ -104,7 +119,9 @@ class RegistroController {
                 });
             }
 
-            if (!['ABERTO', 'CONCLUIDO'].includes(String(status))) {
+            const statusNormalizado = String(status).trim().toUpperCase();
+
+            if (!['ABERTO', 'CONCLUIDO'].includes(statusNormalizado)) {
                 return res.status(400).json({
                     sucesso: false,
                     mensagem: 'O status deve ser ABERTO ou CONCLUIDO.'
@@ -120,29 +137,51 @@ class RegistroController {
                 });
             }
 
+            const tipoUsuario = String(usuarioLogado.tipo || '').toUpperCase();
+
+            const podeEditar =
+                tipoUsuario === 'PEDAGOGICO' ||
+                tipoUsuario === 'COORDENACAO' ||
+                (tipoUsuario === 'DOCENTE' && Number(registro.usuario_id) === Number(usuarioLogado.id));
+
+            if (!podeEditar) {
+                return res.status(403).json({
+                    sucesso: false,
+                    mensagem: 'Você não tem permissão para editar este registro.'
+                });
+            }
+
+            const estaTentandoConcluir = statusNormalizado === 'CONCLUIDO';
+
+            if (estaTentandoConcluir && !['PEDAGOGICO', 'COORDENACAO'].includes(tipoUsuario)) {
+                return res.status(403).json({
+                    sucesso: false,
+                    mensagem: 'Somente PEDAGOGICO e COORDENACAO podem concluir registros.'
+                });
+            }
+
             await RegistroModel.editar(id, {
-                usuario_id,
+                usuario_id: usuarioLogado.id,
                 titulo,
                 descricao,
                 periodo: String(periodo),
-                status: String(status)
+                status: statusNormalizado
             });
 
-            res.status(200).json({
+            return res.status(200).json({
                 sucesso: true,
                 mensagem: 'Registro atualizado com sucesso.'
             });
         } catch (error) {
             console.error('Erro ao editar registro:', error);
 
-            res.status(500).json({
+            return res.status(500).json({
                 sucesso: false,
                 mensagem: 'Erro ao editar registro',
                 erro: error.message
             });
         }
     }
-
 }
 
 module.exports = RegistroController;

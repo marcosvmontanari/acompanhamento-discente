@@ -1,73 +1,137 @@
+.pagina-aluno {
+    width: 100%;
+}
+
+.detalhe-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+}
+
+.detalhe-lateral,
+.detalhe-principal {
+    width: 100%;
+}
+
 .foto-aluno-detalhe {
     width: 100%;
-    max-height: 300px;
+    height: 280px;
     object-fit: cover;
+    border-radius: 12px;
+    display: block;
+    margin-bottom: 16px;
+    background: #f3f4f6;
 }
 
-.card-registro {
-    border-left: 4px solid #0d6efd;
+.painel-conteudo h3 {
+    font-size: 24px;
+    margin-bottom: 14px;
+    color: #111827;
 }
 
-.card-registro.concluido {
-    border-left-color: #198754;
+.painel-conteudo p {
+    margin-bottom: 10px;
+    color: #374151;
+    font-size: 15px;
 }
 
-.card-registro .data-registro {
-    font-size: 0.8rem;
-    color: #6c757d;
+.formulario-registro {
+    margin-bottom: 20px;
 }
 
-.card-registro .usuario-registro {
-    font-size: 0.85rem;
-    color: #6c757d;
-}
-
-.timeline {
-    position: relative;
-    padding-left: 35px;
-}
-
-.timeline::before {
-    content: '';
-    position: absolute;
-    left: 12px;
-    top: 0;
-    width: 3px;
-    height: 100%;
-    background-color: #dee2e6;
-}
-
-.timeline-item {
-    position: relative;
-    margin-bottom: 25px;
-}
-
-.timeline-item::before {
-    display: none;
-}
-
-.timeline-content {
+.registro-item {
     background: #fff;
-    border-radius: 10px;
-    padding: 15px 18px;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
-    border-left: 4px solid #0d6efd;
+    border: 1px solid #e5e7eb;
+    border-left: 5px solid #0f8f49;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.timeline-item.concluido .timeline-content {
+.registro-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+}
+
+.registro-concluido {
     border-left-color: #198754;
+    background: #fcfffc;
 }
 
-.timeline-content h5 {
-    font-weight: 600;
+.registro-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
 }
 
-.usuario-registro {
+.registro-topo h4 {
+    font-size: 18px;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.registro-topo small {
+    color: #6b7280;
     font-size: 13px;
-    color: #6c757d;
 }
 
-.data-registro {
-    font-size: 12px;
-    color: #6c757d;
+.registro-item p {
+    color: #374151;
+    font-size: 15px;
+    line-height: 1.55;
+    margin-bottom: 12px;
+}
+
+.registro-acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.registro-rodape {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.status-aberto {
+    background: #e8f1ff;
+    color: #0d47a1;
+}
+
+.status-concluido {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+#mensagemRegistro {
+    margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+    .detalhe-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .foto-aluno-detalhe {
+        height: 240px;
+    }
 }
